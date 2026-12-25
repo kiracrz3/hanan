@@ -189,6 +189,10 @@ function setupLock() {
     if (dateMatches(input.value)) {
       error.textContent = "";
       input.blur();
+      // الأغنية تبدأ من هنا، جوه نفس اللمسة، عشان المتصفح يسمح بالتشغيل
+      songWanted = true;
+      startSong();
+      armSongResume();
       go("touch");
       return;
     }
@@ -475,6 +479,47 @@ function formatTime(seconds) {
   return Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0");
 }
 
+/* ---------- الأغنية بتبدأ أول ما الباسورد يظبط ---------- */
+
+let songWanted = false;   // فتح القفل، وعايزين الأغنية تشتغل
+let songStarted = false;  // الأغنية اشتغلت فعلاً
+let resumeArmed = false;  // مستنيين أول لمسة لو المتصفح منع التشغيل وقت القفل
+
+function startSong() {
+  const audio = $("#audio");
+  if (!audio) return;
+  if (!audio.paused) { songStarted = true; return; }
+  const promise = audio.play();
+  if (promise && promise.then) {
+    promise.then(() => { songStarted = true; }).catch(() => {});
+  } else {
+    songStarted = true;
+  }
+}
+
+// لو المتصفح رفض التشغيل وقت فتح القفل، بنجرب تاني مع أول لمسة من المستخدم
+function armSongResume() {
+  if (resumeArmed) return;
+  const audio = $("#audio");
+  if (!audio) return;
+  resumeArmed = true;
+  const resume = () => { if (songWanted && !songStarted) startSong(); };
+  const stop = () => {
+    document.removeEventListener("pointerdown", resume, true);
+    document.removeEventListener("touchstart", resume, true);
+    document.removeEventListener("keydown", resume, true);
+    resumeArmed = false;
+  };
+  document.addEventListener("pointerdown", resume, true);
+  document.addEventListener("touchstart", resume, { capture: true, passive: true });
+  document.addEventListener("keydown", resume, true);
+  audio.addEventListener("play", function onPlay() {
+    songStarted = true;
+    audio.removeEventListener("play", onPlay);
+    stop();
+  });
+}
+
 function playSong(force) {
   const audio = $("#audio");
   if (!audio) return;
@@ -565,7 +610,7 @@ function setupSong() {
   }, { passive: true });
 
   $("#toEndBtn").addEventListener("click", () => {
-    audio.pause();
+    // الأغنية بتفضل شغالة — مش بنوقفها هنا
     go("newyear");
   });
 }
@@ -733,9 +778,7 @@ function setupRestart() {
     const screen = $("#screen-newyear");
     if (screen && screen.__reset) screen.__reset();
 
-    const audio = $("#audio");
-    audio.pause();
-    audio.currentTime = 0;
+    // الأغنية مبتتقفلش ومبتترجعش من الأول — بتفضل شغالة زي ما هي
 
     const envelope = $("#envelope");
     if (envelope.__reset) envelope.__reset();
@@ -758,7 +801,6 @@ function setupRestart() {
 
     const wave = $("#wave");
     Array.from(wave.children).forEach((b) => b.classList.remove("on"));
-    $("#time").textContent = "0:00";
 
     go("lock");
   });
