@@ -17,14 +17,14 @@ const CONFIG = {
 
   finalWish: "وعقبال كل سنة نعديها مع بعض", // التهنئة اللي بتظهر بعد الألعاب النارية
 
-  song: "assets/song.mp3",      // ملف الأغنية (حط ملفك بنفس الاسم في assets)
+  song: "song.mp3",      // ملف الأغنية (حط ملفك بنفس الاسم song.mp3 في نفس المجلد)
 
-  photos: [                     // الصور — حط صورك بنفس الأسماء في assets/photos
-    "assets/photos/1.jpg",
-    "assets/photos/2.jpg",
-    "assets/photos/3.jpg",
-    "assets/photos/4.jpg",
-    "assets/photos/5.jpg"
+  photos: [                     // الصور — حط صورك بنفس الأسماء 1.jpg .. 5.jpg في نفس المجلد
+    "1.jpg",
+    "2.jpg",
+    "3.jpg",
+    "4.jpg",
+    "5.jpg"
   ],
 
   letter: [                     // كلام الجواب — كل سطر في القايمة بيطلع سطر في الورقة
