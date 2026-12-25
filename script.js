@@ -6,9 +6,9 @@ const CONFIG = {
 
   herName: "بطه",               // اسم اللي الموقع ليها (بيظهر في أول شاشة، والظرف، والجواب، وفي آخر الشاشة)
 
-  senderName: "أحمد",           // اسمك (بيظهر في آخر الجواب)
+  senderName: "حنان",           // اسمك (بيظهر في آخر الجواب)
 
-  unlockDate: "25/12/2025",     // التاريخ اللي هو الباسورد.
+  unlockDate: "5/3/2008",       // التاريخ اللي هو الباسورد.
                                 // ممكن تكتبه 25/12/2025 أو 25122025 أو 2025-12-25 — كله شغال
 
   songTitle: "الأغنية اللي بتفكرني بيك",   // العنوان اللي فوق مشغل الأغنية
@@ -17,9 +17,15 @@ const CONFIG = {
 
   finalWish: "وعقبال كل سنة نعديها مع بعض", // التهنئة اللي بتظهر بعد الألعاب النارية
 
-  song: "song.mp3",      // ملف الأغنية (حط ملفك بنفس الاسم song.mp3 في نفس المجلد)
+  since: "2025-06-14T15:43",    // أول يوم عرفتوا فيه بعض — العداد التصاعدي بيحسب منه
 
-  photos: [                     // الصور — حط صورك بنفس الأسماء 1.jpg .. 5.jpg في نفس المجلد
+  countdownTo: "2027-01-01",    // العداد التنازلي لحد بداية السنة الجديدة (بتوقيت الزائر)
+
+  finalPhoto: "final.jpg",      // الصورة اللي بتظهر بعد الألعاب النارية
+
+  song: "song.mp3",      // ملف الأغنية (حط ملفك بنفس الاسم في نفس الفولدر)
+
+  photos: [                     // الصور — حط صورك بنفس الأسماء في نفس الفولدر
     "1.jpg",
     "2.jpg",
     "3.jpg",
@@ -105,6 +111,9 @@ function go(name) {
   document.body.dataset.screen = name;
   const active = document.getElementById("screen-" + name);
   if (active) active.scrollTop = 0;
+  if (name === "envelope") startSince();
+  else stopSince();
+  if (name === "letter") startLetterTyping();
   if (name === "newyear" && startNewYear) startNewYear();
 }
 
@@ -245,6 +254,12 @@ function setupFingerprint() {
     hint.textContent = "لسه ما كملتش... جرّب تاني ♡";
   }
 
+  pad.__reset = () => {
+    done = false;
+    release();
+    hint.textContent = "خليك دابس... ♡";
+  };
+
   pad.addEventListener("pointerdown", start);
   pad.addEventListener("pointerup", stop);
   pad.addEventListener("pointercancel", stop);
@@ -260,27 +275,181 @@ function setupFingerprint() {
 
 /* ---------- 3) الظرف ---------- */
 
+/* ---------- عداد تصاعدي من أول يوم عرفتوا فيه بعض ---------- */
+
+const SINCE = (function () {
+  const parts = String(CONFIG.since || "").match(/\d+/g);
+  if (!parts || parts.length < 3) return null;
+  const [y, m, d, hh, mm] = parts.map(Number);
+  return new Date(y, m - 1, d, hh || 0, mm || 0, 0, 0);
+})();
+
+let sinceTimer = null;
+
+function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+function elapsedParts(from, to) {
+  let years = to.getFullYear() - from.getFullYear();
+  let months = to.getMonth() - from.getMonth();
+  let days = to.getDate() - from.getDate();
+  let hours = to.getHours() - from.getHours();
+  let minutes = to.getMinutes() - from.getMinutes();
+  let seconds = to.getSeconds() - from.getSeconds();
+
+  if (seconds < 0) { seconds += 60; minutes--; }
+  if (minutes < 0) { minutes += 60; hours--; }
+  if (hours < 0) { hours += 24; days--; }
+  if (days < 0) {
+    const prevMonth = new Date(to.getFullYear(), to.getMonth(), 0).getDate();
+    days += prevMonth;
+    months--;
+  }
+  if (months < 0) { months += 12; years--; }
+
+  return { years, months, days, hours, minutes, seconds };
+}
+
+function updateSince() {
+  if (!SINCE) return;
+  const p = elapsedParts(SINCE, new Date());
+  const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+  set("scYears", String(p.years));
+  set("scMonths", pad2(p.months));
+  set("scDays", pad2(p.days));
+  set("scHours", pad2(p.hours));
+  set("scMins", pad2(p.minutes));
+  set("scSecs", pad2(p.seconds));
+}
+
+function startSince() {
+  if (!SINCE || sinceTimer) return;
+  updateSince();
+  sinceTimer = setInterval(updateSince, 1000);
+}
+
+function stopSince() {
+  if (sinceTimer) { clearInterval(sinceTimer); sinceTimer = null; }
+}
+
 function setupEnvelope() {
   const envelope = $("#envelope");
   const hint = $("#envHint");
   let opened = false;
+
+  let timer = null;
 
   envelope.addEventListener("click", () => {
     if (opened) return;
     opened = true;
     envelope.classList.add("is-open");
     hint.textContent = "♡";
-    setTimeout(() => go("letter"), 1150);
+    timer = setTimeout(() => go("letter"), 1150);
   });
+
+  // عشان "من الأول؟" يرجّع الظرف زي ما كان
+  envelope.__reset = () => {
+    opened = false;
+    if (timer) { clearTimeout(timer); timer = null; }
+    envelope.classList.remove("is-open");
+    hint.textContent = "دوس على الظرف ♡";
+  };
 }
 
 /* ---------- 4) الجواب ---------- */
 
+let letterTyping = { timer: null };
+
 function setupLetter() {
-  $("#toSongBtn").addEventListener("click", () => {
-    go("song");
-    playSong(true);
+  const button = $("#toSongBtn");
+  if (button) {
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      finishLetterTyping();
+      go("song");
+      playSong(true);
+    });
+  }
+
+  // دوسة على الورقة = الجواب كله يظهر على طول
+  const screen = $("#screen-letter");
+  if (screen) screen.addEventListener("click", () => finishLetterTyping());
+}
+
+function finishLetterTyping() {
+  const body = $("#letterBody");
+  if (!body) return;
+  if (letterTyping.timer) { clearTimeout(letterTyping.timer); letterTyping.timer = null; }
+  if (!body.classList.contains("is-typing")) return;
+  Array.from(body.children).forEach((p) => {
+    if (p.dataset.full !== undefined) p.textContent = p.dataset.full;
   });
+  body.classList.remove("is-typing");
+  body.classList.add("is-typed");
+}
+
+function resetLetterTyping() {
+  const body = $("#letterBody");
+  if (!body) return;
+  if (letterTyping.timer) { clearTimeout(letterTyping.timer); letterTyping.timer = null; }
+  Array.from(body.children).forEach((p) => {
+    if (p.dataset.full !== undefined) p.textContent = p.dataset.full;
+  });
+  body.classList.remove("is-typing", "is-typed");
+  body.style.minHeight = "";
+}
+
+function startLetterTyping() {
+  const body = $("#letterBody");
+  if (!body || !body.children.length) return;
+  if (body.classList.contains("is-typing") || body.classList.contains("is-typed")) return;
+
+  const lines = Array.from(body.children);
+  lines.forEach((p) => {
+    if (p.dataset.full === undefined) p.dataset.full = p.textContent;
+  });
+
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) {
+    lines.forEach((p) => { p.textContent = p.dataset.full; });
+    body.classList.add("is-typed");
+    return;
+  }
+
+  // نحجز نفس ارتفاع الورقة عشان ما تنطش وهي بتتكتب
+  const fullHeight = body.offsetHeight;
+  if (fullHeight) body.style.minHeight = fullHeight + "px";
+  lines.forEach((p) => { p.textContent = ""; });
+
+  body.classList.add("is-typing");
+  const caret = document.createElement("span");
+  caret.className = "caret";
+  caret.setAttribute("aria-hidden", "true");
+
+  let li = 0;
+  let ci = 0;
+  const SPEED = 22;
+  const PAUSE = 240;
+  const STOP = "،.:؟!…";
+
+  function step() {
+    if (li >= lines.length) { finishLetterTyping(); return; }
+    const p = lines[li];
+    const full = p.dataset.full || "";
+    if (ci === 0) p.appendChild(caret);
+    if (ci < full.length) {
+      const ch = full.charAt(ci);
+      p.insertBefore(document.createTextNode(ch), caret);
+      ci++;
+      const extra = STOP.indexOf(ch) >= 0 ? 150 : 0;
+      letterTyping.timer = setTimeout(step, SPEED + extra);
+    } else {
+      ci = 0;
+      li++;
+      letterTyping.timer = setTimeout(step, PAUSE);
+    }
+  }
+
+  step();
 }
 
 /* ---------- 5) الأغنية والصور ---------- */
@@ -424,6 +593,60 @@ function setupNewYear() {
     }
   }
 
+  // ---------- الصورة والعداد التنازلي بعد الألعاب النارية ----------
+  const countWrap = $("#countWrap");
+  const countNote = $("#countNote");
+  const daysCell = $("#cdDaysCell");
+  const cdDays = $("#cdDays");
+  const cdHours = $("#cdHours");
+  const cdMins = $("#cdMins");
+  const cdSecs = $("#cdSecs");
+  const nyPhoto = $("#nyPhoto");
+  if (nyPhoto && CONFIG.finalPhoto) nyPhoto.src = CONFIG.finalPhoto;
+
+  const NOTE_TEXT = countNote ? countNote.textContent : "";
+  const target = (function () {
+    const parts = String(CONFIG.countdownTo || "").match(/\d+/g);
+    if (!parts || parts.length < 3) return null;
+    return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 0, 0, 0, 0);
+  })();
+
+  let countTimer = null;
+  let countDone = false;
+
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+  function showStarted() {
+    countDone = true;
+    if (countTimer) { clearInterval(countTimer); countTimer = null; }
+    if (countWrap) countWrap.classList.add("is-started");
+    if (countNote) countNote.textContent = "السنة الجديدة بدأت ♡";
+    launch(30, 32);
+    setTimeout(() => launch(68, 40), 280);
+  }
+
+  function tick() {
+    if (!target || countDone) return;
+    const diff = target.getTime() - Date.now();
+    if (diff <= 0) { showStarted(); return; }
+    const total = Math.floor(diff / 1000);
+    const d = Math.floor(total / 86400);
+    const h = Math.floor((total % 86400) / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const sec = total % 60;
+    if (cdDays) cdDays.textContent = String(d);
+    if (daysCell) daysCell.style.display = d === 0 ? "none" : "";
+    if (cdHours) cdHours.textContent = pad2(h);
+    if (cdMins) cdMins.textContent = pad2(m);
+    if (cdSecs) cdSecs.textContent = pad2(sec);
+  }
+
+  function startCountdown() {
+    if (!target || countTimer || countDone) return;
+    tick();
+    countTimer = setInterval(tick, 1000);
+  }
+
   let bursts = 0;
   let started = false;
   let loop = null;
@@ -469,6 +692,15 @@ function setupNewYear() {
     started = false;
     screen.classList.remove("is-done");
     if (hint) hint.textContent = "دوس في السما ♡";
+    if (countTimer) { clearInterval(countTimer); countTimer = null; }
+    countDone = false;
+    if (countWrap) countWrap.classList.remove("is-started");
+    if (countNote) countNote.textContent = NOTE_TEXT;
+    if (daysCell) daysCell.style.display = "";
+    if (cdDays) cdDays.textContent = "--";
+    if (cdHours) cdHours.textContent = "--";
+    if (cdMins) cdMins.textContent = "--";
+    if (cdSecs) cdSecs.textContent = "--";
     Array.from(sky.querySelectorAll(".firework")).forEach((el) => el.remove());
   }
 
@@ -480,6 +712,7 @@ function setupNewYear() {
       timers.push(setTimeout(() => launch(spot[0], spot[1]), 220 + index * 560));
     });
     timers.push(setTimeout(() => screen.classList.add("is-done"), 220 + spots.length * 560));
+    startCountdown();
     // وبعد كده تفضل ولّاعة على طول
     loop = setInterval(() => {
       launch(16 + Math.random() * 68, 18 + Math.random() * 46);
@@ -496,6 +729,7 @@ function setupNewYear() {
 
 function setupRestart() {
   $("#restartBtn").addEventListener("click", () => {
+    resetLetterTyping();
     const screen = $("#screen-newyear");
     if (screen && screen.__reset) screen.__reset();
 
@@ -504,12 +738,19 @@ function setupRestart() {
     audio.currentTime = 0;
 
     const envelope = $("#envelope");
-    envelope.classList.remove("is-open");
-    $("#envHint").textContent = "دوس على الظرف ♡";
+    if (envelope.__reset) envelope.__reset();
+    else {
+      envelope.classList.remove("is-open");
+      $("#envHint").textContent = "دوس على الظرف ♡";
+    }
 
-    const bar = $("#fpBar");
-    bar.style.strokeDashoffset = "578";
-    $("#fpHint").textContent = "خليك دابس... ♡";
+    const pad = $("#fingerprint");
+    if (pad.__reset) pad.__reset();
+    else {
+      const bar = $("#fpBar");
+      bar.style.strokeDashoffset = "578";
+      $("#fpHint").textContent = "خليك دابس... ♡";
+    }
 
     const input = $("#dateInput");
     input.value = "";

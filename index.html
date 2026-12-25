@@ -74,6 +74,19 @@
   <section class="screen screen--mauve" id="screen-envelope" data-name="envelope" aria-label="ظرف الجواب">
     <h2 class="title title--light">أشطر <span data-config="herName">بطه</span> ♡</h2>
 
+    <div class="since" id="since">
+      <p class="since-title">حكايتنا</p>
+      <div class="since-grid">
+        <div class="since-cell"><b id="scYears">0</b><small>سنين</small></div>
+        <div class="since-cell"><b id="scMonths">00</b><small>شهور</small></div>
+        <div class="since-cell"><b id="scDays">00</b><small>أيام</small></div>
+        <div class="since-cell"><b id="scHours">00</b><small>ساعات</small></div>
+        <div class="since-cell"><b id="scMins">00</b><small>دقايق</small></div>
+        <div class="since-cell"><b id="scSecs">00</b><small>ثواني</small></div>
+      </div>
+      <p class="since-date">من 14/6/2025</p>
+    </div>
+
     <button class="envelope" id="envelope" type="button" aria-label="دوس على الظرف عشان يتفتح">
       <span class="env-back"></span>
       <span class="env-letter">
@@ -93,7 +106,7 @@
     <div class="paper">
       <h2 class="paper-name"><span data-config="herName">بطه</span></h2>
       <div class="paper-body" id="letterBody"><!-- الأسطر بتيجي من CONFIG.letter --></div>
-      <p class="paper-sign">— <span data-config="senderName">أحمد</span></p>
+      <p class="paper-sign">— <span data-config="senderName">حنان</span></p>
       <button class="btn" id="toSongBtn" type="button">
         <span aria-hidden="true">♡</span> يلا بينا
       </button>
@@ -137,9 +150,26 @@
   <section class="screen screen--night" id="screen-newyear" data-name="newyear" aria-label="سنة جديدة سعيدة">
     <h2 class="title title--light ny-title">كل سنة وأنتِ طيبة يا <span data-config="herName">بطه</span> ♡</h2>
 
-    <button class="sky" id="sky" type="button" aria-label="دوس في السما عشان تولّع الألعاب النارية">
-      <span class="stars" id="stars" aria-hidden="true"></span>
-    </button>
+    <div class="sky-wrap">
+      <button class="sky" id="sky" type="button" aria-label="دوس في السما عشان تولّع الألعاب النارية">
+        <span class="stars" id="stars" aria-hidden="true"></span>
+      </button>
+
+      <div class="ny-final" id="nyFinal">
+        <figure class="ny-photo">
+          <img id="nyPhoto" src="final.jpg" alt="صورة لينا">
+        </figure>
+        <div class="count" id="countWrap">
+          <div class="count-row" id="countRow">
+            <span class="count-cell" id="cdDaysCell"><b id="cdDays">--</b><small>يوم</small></span>
+            <span class="count-cell"><b id="cdHours">--</b><small>ساعة</small></span>
+            <span class="count-cell"><b id="cdMins">--</b><small>دقيقة</small></span>
+            <span class="count-cell"><b id="cdSecs">--</b><small>ثانية</small></span>
+          </div>
+          <p class="count-note" id="countNote">فاضل على السنة الجديدة</p>
+        </div>
+      </div>
+    </div>
 
     <p class="hint hint--light" id="nyHint">دوس في السما ♡</p>
     <p class="wish wish--night" id="wish"><span data-config="finalWish">كل سنة وأنتِ طيبة يا بطه</span> ♡</p>

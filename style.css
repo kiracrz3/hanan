@@ -640,12 +640,20 @@ body[data-screen="newyear"] .hearts span { color: rgba(255, 255, 255, 0.16); }
   line-height: 1.5;
 }
 
+.sky-wrap {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 240px;
+}
+
 .sky {
   position: relative;
   display: block;
   flex: 1 1 auto;
   width: 100%;
-  min-height: 240px;
+  min-height: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -777,4 +785,176 @@ body[data-screen="newyear"] .hearts span { color: rgba(255, 255, 255, 0.16); }
     transition-duration: 0.12s !important;
   }
   .hearts { display: none; }
+}
+
+/* ---------- الجواب بيتكتب حرف حرف ---------- */
+.paper-body.is-typing { cursor: pointer; }
+
+.paper-body .caret {
+  display: inline-block;
+  width: 2.5px;
+  height: 1.1em;
+  margin-inline-start: 3px;
+  vertical-align: -0.2em;
+  border-radius: 1px;
+  background: #d6336c;
+  box-shadow: 0 0 6px rgba(214, 51, 108, 0.45);
+  animation: caretBlink 1.05s steps(1, end) infinite;
+}
+
+@keyframes caretBlink {
+  0%, 59% { opacity: 1; }
+  60%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-body .caret { animation: none; }
+}
+
+/* ---------- الصورة والعداد التنازلي بعد الألعاب النارية ---------- */
+.ny-final {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(16px) scale(0.97);
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.screen--night.is-done .ny-final {
+  opacity: 1;
+  transform: none;
+}
+
+.ny-photo {
+  margin: 0;
+  padding: 6px 6px 10px;
+  width: clamp(126px, 38vw, 178px);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  transform: rotate(-2deg);
+}
+
+.ny-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 9px;
+  background: #2a1738;
+}
+
+.count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.count-row {
+  display: flex;
+  gap: 7px;
+}
+
+.count-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 46px;
+  padding: 6px 8px 5px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.count-cell b {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.count-cell small {
+  font-size: 10px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.count-note {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.count.is-started .count-row {
+  display: none;
+}
+
+.count.is-started .count-note {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 20px rgba(255, 150, 190, 0.8);
+}
+
+/* ---------- عداد حكايتنا على شاشة الظرف ---------- */
+.since {
+  width: min(86vw, 340px);
+  margin: 2px auto 0;
+  text-align: center;
+}
+
+.since-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.since-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.since-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 4px 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.13);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.since-cell b {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.since-cell small {
+  font-size: 9.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.since-date {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.7);
 }
