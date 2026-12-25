@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7bcd8">
+<title>هدية السنة الجديدة 🎁</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='19' font-size='19'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="lock">
+
+<!-- قلوب طايرة في الخلفية -->
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<main class="stage">
+
+  <!-- ============ 1) شاشة القفل: الاسم + تاريخ الباسورد ============ -->
+  <section class="screen" id="screen-lock" data-name="lock" aria-label="شاشة القفل">
+    <div class="card">
+      <div class="badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/>
+          <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>
+          <circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <h1 class="title">استني يا <span data-config="herName">بطه</span></h1>
+      <p class="subtitle">تاريخ أول مرة اتكلمنا فيه 😉</p>
+
+      <input id="dateInput" class="field" type="text" inputmode="numeric" autocomplete="off"
+             spellcheck="false" placeholder="اكتب التاريخ" aria-label="اكتب التاريخ">
+
+      <button class="btn" id="unlockBtn" type="button">
+        <span aria-hidden="true">♡</span> افتح الهدية
+      </button>
+      <p class="error" id="lockError" role="alert" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ============ 2) البصمة: دوس وخلّي صباعك ============ -->
+  <section class="screen" id="screen-touch" data-name="touch" aria-label="تأكيد بالبصمة">
+    <div class="card card--center">
+      <p class="pill">حط صباعك عشان تتأكد ♡</p>
+
+      <button class="fp" id="fingerprint" type="button" aria-label="دوس وخلّي صباعك">
+        <svg class="fp-ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="fp-track" cx="100" cy="100" r="92"></circle>
+          <circle class="fp-bar" id="fpBar" cx="100" cy="100" r="92"></circle>
+        </svg>
+        <span class="fp-core">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M12 3.2c-4.9 0-8.8 4-8.8 8.8 0 1.2.2 2.3.7 3.3"/>
+            <path d="M20.8 12c0-4.9-4-8.8-8.8-8.8"/>
+            <path d="M6.6 19.4a8.8 8.8 0 0 1-2.9-5.5"/>
+            <path d="M12 6.3a5.7 5.7 0 0 1 5.7 5.7c0 1.1-.3 2.1-.8 3"/>
+            <path d="M12 9.4a2.6 2.6 0 0 1 2.6 2.6c0 2.2-.6 4.2-1.6 6"/>
+            <path d="M9.5 20.6a8.8 8.8 0 0 0 1.4-4.7"/>
+            <path d="M8.2 11.8A3.8 3.8 0 0 1 12 8.3"/>
+            <path d="M9.2 15.3a3.8 3.8 0 0 1-.5-1.9"/>
+            <path d="M15 15.2a8.8 8.8 0 0 1-1.1 4.4"/>
+          </svg>
+        </span>
+      </button>
+
+      <h2 class="title title--small">يلا يلا عشان تشوف المفاجأة اللي عملاهالك</h2>
+      <p class="hold">HOLD YOUR FINGER</p>
+      <p class="hint" id="fpHint">خليك دابس... ♡</p>
+    </div>
+  </section>
+
+  <!-- ============ 3) الظرف ============ -->
+  <section class="screen screen--mauve" id="screen-envelope" data-name="envelope" aria-label="ظرف الجواب">
+    <h2 class="title title--light">أشطر <span data-config="herName">بطه</span> ♡</h2>
+
+    <button class="envelope" id="envelope" type="button" aria-label="دوس على الظرف عشان يتفتح">
+      <span class="env-back"></span>
+      <span class="env-letter">
+        <span class="env-heart">♡</span>
+        <span class="env-name">لـ بطه</span>
+      </span>
+      <span class="env-front"></span>
+      <span class="env-flap"></span>
+      <span class="env-seal" aria-hidden="true">♥</span>
+    </button>
+
+    <p class="hint hint--light" id="envHint">دوس على الظرف ♡</p>
+  </section>
+
+  <!-- ============ 4) الجواب ============ -->
+  <section class="screen" id="screen-letter" data-name="letter" aria-label="الجواب">
+    <div class="paper">
+      <h2 class="paper-name"><span data-config="herName">بطه</span></h2>
+      <div class="paper-body" id="letterBody"><!-- الأسطر بتيجي من CONFIG.letter --></div>
+      <p class="paper-sign">— <span data-config="senderName">أحمد</span></p>
+      <button class="btn" id="toSongBtn" type="button">
+        <span aria-hidden="true">♡</span> يلا بينا
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ 5) الأغنية + الألبوم ============ -->
+  <section class="screen" id="screen-song" data-name="song" aria-label="الأغنية والصور">
+    <div class="card">
+      <h2 class="card-title"><span data-config="songTitle">الأغنية اللي بتفكرني بيك</span> ♡</h2>
+
+      <div class="player">
+        <button class="play" id="playBtn" type="button" aria-label="تشغيل الأغنية">
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/></svg>
+        </button>
+        <div class="wave" id="wave" aria-hidden="true"></div>
+        <span class="time" id="time">0:00</span>
+      </div>
+
+      <audio id="audio" preload="metadata" loop playsinline></audio>
+
+      <div class="album">
+        <button class="nav nav--prev" id="prevBtn" type="button" aria-label="الصورة السابقة">›</button>
+        <figure class="polaroid">
+          <img id="photo" src="assets/photos/1.jpg" alt="صورة من ذكرياتنا">
+          <figcaption><span data-config="photoCaption">بحبك</span> ♡</figcaption>
+        </figure>
+        <button class="nav nav--next" id="nextBtn" type="button" aria-label="الصورة اللي بعدها">‹</button>
+      </div>
+
+      <p class="counter"><span id="photoIndex">1</span> / <span id="photoTotal">5</span></p>
+
+      <button class="btn" id="toEndBtn" type="button">
+        <span aria-hidden="true">♡</span> آخر حاجة يا <span data-config="herName">بطه</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ 6) السنة الجديدة: ألعاب نارية ============ -->
+  <section class="screen screen--night" id="screen-newyear" data-name="newyear" aria-label="سنة جديدة سعيدة">
+    <h2 class="title title--light ny-title">كل سنة وأنتِ طيبة يا <span data-config="herName">بطه</span> ♡</h2>
+
+    <button class="sky" id="sky" type="button" aria-label="دوس في السما عشان تولّع الألعاب النارية">
+      <span class="stars" id="stars" aria-hidden="true"></span>
+    </button>
+
+    <p class="hint hint--light" id="nyHint">دوس في السما ♡</p>
+    <p class="wish wish--night" id="wish"><span data-config="finalWish">كل سنة وأنتِ طيبة يا بطه</span> ♡</p>
+    <button class="btn btn--ghost btn--ghost--light" id="restartBtn" type="button">من الأول؟</button>
+  </section>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
