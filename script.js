@@ -198,7 +198,7 @@ function setupLock() {
     }
     attempts++;
     error.textContent = attempts >= 2
-      ? "انتِ نسيتِ أول مرة اتكلمنا فيها ولا إيه 😉"
+      ? "انتِ نسيتِ تاريخك ولا إيه 😉"
       : "التاريخ مش مظبوط... فكري كويس 😉";
     input.classList.add("is-wrong");
     setTimeout(() => input.classList.remove("is-wrong"), 600);
